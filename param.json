@@ -1,0 +1,184 @@
+{
+     "type_map": ["I", "Cs", "Pb"],
+     "mass_map": [127, 133, 207],
+     "init_data_prefix": "../",
+     "init_data_sys": [
+         "init/train/5test-2D/I81Cs27Pb27"
+     ],
+     "sys_configs_prefix": "../",  
+     "sys_configs": [
+        ["init/md-lammps_structure/5test-2D_xusuan2/*"],
+	    ["init/md-lammps_structure/8test-2D/*"],
+	    ["init/md-lammps_structure/9test-1D/*"]
+     ],
+     "_comment": " that's all ",
+     "numb_models": 4,
+     "default_training_param": {
+         "model": {
+             "type_map": ["I", "Cs", "Pb"],
+             "descriptor": {
+                 "type": "se_e2_a",
+                 "sel": [160, 160, 310],
+                 "rcut_smth": 0.5,
+                 "rcut": 8.0,
+                 "neuron": [25,50,100],
+                 "resnet_dt": false,
+                 "axis_neuron": 12,
+                 "seed": 1
+             },
+             "fitting_net": {
+                 "neuron": [240,240,240],
+                 "resnet_dt": true,
+                 "seed": 1
+             }
+         },
+         "learning_rate": {
+             "type": "exp",
+             "start_lr": 0.001,
+             "decay_steps": 5000,
+             "stop_lr":3.5e-18
+         },
+         "loss": {
+             "start_pref_e": 0.02,
+             "limit_pref_e": 1,
+             "start_pref_f": 1000,
+             "limit_pref_f": 1,
+             "start_pref_v": 0.02,
+             "limit_pref_v": 1
+         },
+         "training": { 
+             "stop_batch": 1000000,
+             "disp_file": "lcurve.out",
+             "disp_freq": 10000,
+             "numb_test": 4,
+             "save_freq": 200000,
+             "save_ckpt": "model.ckpt",
+             "disp_training": true,
+             "time_training": true,
+             "profiling": false,
+             "profiling_file": "timeline.json",
+             "_comment": "that's all"
+         }
+     },
+     "model_devi_dt":            0.002,
+     "model_devi_skip":          0,
+     "model_devi_f_trust_lo":    0.05,
+     "model_devi_f_trust_hi":    0.2,
+     "model_devi_e_trust_lo":    1e10,
+     "model_devi_e_trust_hi":    1e10,
+     "model_devi_clean_traj":    false,
+     "model_devi_jobs":
+[
+        {
+            "_idx": 0,
+            "ensemble": "npt-iso",
+            "nsteps": 10000,
+            "press": [ 0,10],
+            "sys_idx": [0, 1, 2],
+            "temps": [300,400,550 ],
+            "trj_freq": 10		
+        },
+		
+		{
+            "_idx": 1,
+            "ensemble": "npt-iso",
+            "nsteps": 50000,
+            "press": [ 0,10],
+            "sys_idx": [0, 1, 2],
+            "temps": [550,600 ],
+            "trj_freq": 20		
+        },
+		
+ 		{
+            "_idx": 2,
+            "ensemble": "npt-iso",
+            "nsteps": 20000,
+            "press": [ 100,200,500],
+            "sys_idx": [0, 1, 2],
+            "temps": [550,600 ],
+            "trj_freq": 20		
+        },
+ 
+ 		{
+            "_idx": 3,
+            "ensemble": "npt-iso",
+            "nsteps": 50000,
+            "press": [ 800,600],
+            "sys_idx": [0, 1, 2],
+            "temps": [550,600,650 ],
+            "trj_freq": 20		
+        },
+
+ 		{
+            "_idx": 4,
+            "ensemble": "npt-iso",
+            "nsteps": 500000,
+            "press": [ 0,100],
+            "sys_idx": [0, 1, 2],
+            "temps": [550,600,650 ],
+            "trj_freq": 20		
+        }		
+		
+],
+     "fp_style": "cp2k",
+     "shuffle_poscar": false,
+     "fp_task_max": 125,
+     "fp_task_min": 5,
+     "fp_pp_path": "./",
+     "fp_pp_files": [],
+"fp_params": {
+        "FORCE_EVAL":{
+            "DFT":{
+                "BASIS_SET_FILE_NAME": "BASIS_MOLOPT",
+                "POTENTIAL_FILE_NAME": "GTH_POTENTIALS",
+                "MGRID":{
+                    "CUTOFF": 500,
+					"REL_CUTOFF": 55
+                },
+                "QS":{
+                    "EPS_DEFAULT": 1.0E-11
+                },
+				"POISSON":{
+                    "PERIODIC": "XYZ",
+					"PSOLVER": "PERIODIC"
+                },
+                "SCF":{
+                    "SCF_GUESS": "ATOMIC",
+                    "EPS_SCF": 1.0E-6,
+                    "MAX_SCF": 128,
+                    "ADDED_MOS": 68,
+                    "SMEAR":{
+                        "METHOD": "FERMI_DIRAC",
+                        "ELECTRONIC_TEMPERATURE": 300
+                    },
+                    "DIAGONALIZATION":{
+                        "ALGORITHM": "STANDARD"
+                    },
+                    "MIXING":{
+                               "METHOD": "BROYDEN_MIXING",
+                               "ALPHA":   0.4,
+                               "NBROYDEN":  8
+                    }
+                },
+                "XC":{
+                        "XC_FUNCTIONAL":{"_": "PBE"},
+                        "vdW_POTENTIAL":{
+                                "DISPERSION_FUNCTIONAL": "PAIR_POTENTIAL",
+                                "PAIR_POTENTIAL":{
+                                        "TYPE": "DFTD3",
+                                        "PARAMETER_FILE_NAME": "dftd3.dat",
+                                        "REFERENCE_FUNCTIONAL": "PBE"
+                                }
+                        }
+                }
+           },
+            "SUBSYS":{
+                        "KIND":{
+                                "_": ["I", "Cs","Pb"],
+                                "POTENTIAL": ["GTH-PBE-q7", "GTH-PBE-q9","GTH-PBE-q4"],
+                                "BASIS_SET": ["DZVP-MOLOPT-SR-GTH", "DZVP-MOLOPT-SR-GTH","DZVP-MOLOPT-SR-GTH"]
+                        }
+            }
+        }
+    }
+}
